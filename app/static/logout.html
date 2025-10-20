@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Выход</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Выход из системы</h2>
+    <form id="logoutForm">
+      <label>Email:</label>
+      <input type="email" id="logoutEmail" required />
+      <label>Пароль:</label>
+      <input type="password" id="logoutPassword" required />
+      <button type="submit">Выйти</button>
+    </form>
+    <p><a href="/login">Вернуться ко входу</a></p>
+    <div class="output" id="output"></div>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000";
+    const output = document.getElementById("output");
+
+    function showResult(data) {
+      output.textContent = JSON.stringify(data, null, 2);
+    }
+
+    document.getElementById("logoutForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = {
+        email: logoutEmail.value,
+        password: logoutPassword.value,
+      };
+      const res = await fetch(`${API_URL}/logout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      showResult(await res.json());
+    });
+  </script>
+</body>
+</html>

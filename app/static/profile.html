@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мой профиль</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #007bff 20%, #00c6ff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    .profile-card {
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      max-width: 550px;
+      width: 100%;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #222;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 25px;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      width: 40%;
+      color: #444;
+    }
+
+    td {
+      color: #007bff;
+      font-weight: bold;
+    }
+
+    button {
+      display: block;
+      margin: 0 auto;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #007bff;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-card">
+    <h2>Профиль пользователя</h2>
+
+    <table>
+      <tr><th>ID</th><td id="userId">—</td></tr>
+      <tr><th>Имя</th><td id="firstName">—</td></tr>
+      <tr><th>Фамилия</th><td id="lastName">—</td></tr>
+      <tr><th>Администратор</th><td id="isAdmin">—</td></tr>
+      <tr><th>Создан</th><td id="createdAt">—</td></tr>
+      <tr><th>Обновлён</th><td id="updatedAt">—</td></tr>
+    </table>
+
+    <button id="logoutBtn">Выйти</button>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000";
+
+    async function loadProfile() {
+      const params = new URLSearchParams(window.location.search);
+      const userId = params.get("user_id");
+
+      if (!userId) {
+        alert("ID пользователя не найден. Войдите заново.");
+        window.location.href = `${API_URL}/login`;
+        return;
+      }
+
+      const res = await fetch(`${API_URL}/api/me?user_id=${userId}`);
+      if (!res.ok) {
+        alert("Ошибка загрузки данных профиля");
+        return;
+      }
+
+      const user = await res.json();
+
+      document.getElementById("userId").textContent = user.id;
+      document.getElementById("firstName").textContent = user.firstname || "—";
+      document.getElementById("lastName").textContent = user.lastname || "—";
+      document.getElementById("isAdmin").textContent = user.is_admin ? "Да" : "Нет";
+      document.getElementById("createdAt").textContent = new Date(user.created_at).toLocaleString();
+      document.getElementById("updatedAt").textContent = new Date(user.updated_at).toLocaleString();
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      window.location.href = `${API_URL}/logout`;
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>
